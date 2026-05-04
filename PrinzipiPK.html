@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Безопасность ОПО | Промышленная безопасность</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9eef3 0%, #d4dfe9 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* главный контейнер - карточка с аккордеоном */
+        .accordion-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        /* заголовок секции */
+        .accordion-header {
+            background: #1e2f3e;
+            padding: 1rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid #2c4052;
+        }
+
+        .accordion-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: #f0f6fa;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .accordion-header p {
+            color: #bdd4e2;
+            font-size: 0.95rem;
+            margin-top: 0.35rem;
+            font-weight: 400;
+        }
+
+        /* стили для каждого элемента аккордеона */
+        .accordion-item {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+
+        /* кнопка-заголовок элемента */
+        .accordion-button {
+            width: 100%;
+            background: white;
+            border: none;
+            text-align: left;
+            padding: 1.4rem 2rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #0b2b38;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s ease, box-shadow 0.1s;
+            font-family: inherit;
+        }
+
+        .accordion-button:hover {
+            background: #f8fafc;
+        }
+
+        .accordion-button:focus-visible {
+            outline: 3px solid #0077b6;
+            outline-offset: -2px;
+            background: #f1f5f9;
+        }
+
+        /* индикатор-стрелка */
+        .accordion-icon {
+            font-size: 1.7rem;
+            font-weight: 300;
+            transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            color: #2c7da0;
+            user-select: none;
+        }
+
+        /* поворот иконки при активном состоянии */
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        /* панель контента */
+        .accordion-panel {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s ease-out, padding 0.2s linear;
+            background: #ffffff;
+            border-top: 0px solid #eef2f6;
+        }
+
+        /* когда элемент активен — показываем контент */
+        .accordion-item.active .accordion-panel {
+            max-height: 550px;      /* достаточно для контента, адаптивно */
+            transition: max-height 0.55s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* внутреннее содержимое */
+        .accordion-content {
+            padding: 0 2rem 1.8rem 2rem;
+            color: #1f3a44;
+            line-height: 1.5;
+        }
+
+        .definition {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #004e6e;
+            background: #eef4ff;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1.4rem;
+            border-left: 5px solid #f4a261;
+        }
+
+        .example-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin: 0.8rem 0 0.5rem 0;
+            color: #b4430c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .example-title::before {
+            content: "📌";
+            font-size: 1.1rem;
+        }
+
+        .example-text {
+            background: #fef9e8;
+            padding: 0.9rem 1.2rem;
+            border-radius: 1rem;
+            margin-top: 0.25rem;
+            border: 1px solid #ffecb3;
+            color: #2d3e4b;
+        }
+
+        .highlight {
+            background: #e0f2fe;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 0.1rem 0.3rem;
+            display: inline-block;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, #cbd5e1, transparent);
+        }
+
+        /* для улучшения доступности */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .accordion-button {
+                padding: 1rem 1.2rem;
+                font-size: 1rem;
+            }
+            .accordion-content {
+                padding: 0 1.2rem 1.5rem 1.2rem;
+            }
+            .accordion-header h1 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* плавное выделение */
+        .accordion-button:active {
+            transform: scale(0.99);
+        }
+
+        /* небольшая тень при ховере */
+        .accordion-item:hover {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+    </style>
+</head>
+<body>
+
+<div class="accordion-container">
+    <div class="accordion-header">
+        <h1>⚠️ Безопасность ОПО</h1>
+        <p>Три ключевых принципа обеспечения промышленной безопасности</p>
+    </div>
+
+    <div class="accordion" id="safetyAccordion">
+        <!-- Пункт 1 - Безопасное функционирование -->
+        <div class="accordion-item" id="item1">
+            <button class="accordion-button" aria-expanded="false" aria-controls="panel1">
+                <span>🛡️ 1. Безопасное функционирование ОПО</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-panel" id="panel1" aria-hidden="true">
+                <div class="accordion-content">
+                    <div class="definition">
+                        📋 <strong>Обеспечение стабильной и безопасной работы</strong> — всех систем и оборудования, исключение рисков эксплуатации.
+                    </div>
+                    <div class="example-title">🏭 Пример из практики</div>
+                    <div class="example-text">
+                        На <strong>химическом заводе</strong> регулярно проводят проверку герметичности трубопроводов, транспортирующих агрессивные вещества (кислоты, щёлочи).  
+                        Специалисты используют телеметрию и газоанализаторы, чтобы исключить даже микроутечки. Это позволяет <span class="highlight">обеспечить безопасную работу персонала</span> и предотвратить химическое загрязнение.
+                    </div>
+                    <hr>
+                    <div style="font-size: 0.9rem; color: #2c3e50;">
+                        💡 <em>Ключевая задача: техническое диагностирование, планово-предупредительные ремонты, контроль целостности конструкций.</em>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пункт 2 - Предупреждение аварий и инцидентов -->
+        <div class="accordion-item" id="item2">
+            <button class="accordion-button" aria-expanded="false" aria-controls="panel2">
+                <span>🔍 2. Предупреждение аварий и инцидентов на ОПО</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-panel" id="panel2" aria-hidden="true">
+                <div class="accordion-content">
+                    <div class="definition">
+                        🧠 <strong>Выявление и устранение потенциальных угроз</strong> до того, как они приведут к серьёзным последствиям.
+                    </div>
+                    <div class="example-title">🛢️ Пример внедрения современных систем</div>
+                    <div class="example-text">
+                        На <strong>нефтеперерабатывающем предприятии</strong> внедряют интеллектуальную систему мониторинга вибрации роторного оборудования (компрессоры, насосы).  
+                        Датчики непрерывно передают данные: <span class="highlight">при превышении допустимых порогов вибрации</span> система автоматически отключает агрегат и информирует диспетчера.  
+                        Это предотвращает разрушение подшипников, износ и возможный выброс нефтепродуктов.
+                    </div>
+                    <hr>
+                    <div style="font-size: 0.9rem; background: #e6f7f0; padding: 0.6rem; border-radius: 12px; margin-top: 8px;">
+                        ✅ Методы: риск-ориентированный подход, анализ HAZOP, ультразвуковой контроль, термография.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Пункт 3 - Готовность к действиям по локализации аварий и ликвидации последствий -->
+        <div class="accordion-item" id="item3">
+            <button class="accordion-button" aria-expanded="false" aria-controls="panel3">
+                <span>🚨 3. Готовность к локализации и ликвидации последствий</span>
+                <span class="accordion-icon">▼</span>
+            </button>
+            <div class="accordion-panel" id="panel3" aria-hidden="true">
+                <div class="accordion-content">
+                    <div class="definition">
+                        ⚡ <strong>Создание условий для быстрого реагирования</strong> в случае чрезвычайной ситуации, минимизация ущерба.
+                    </div>
+                    <div class="example-title">⛑️ Пример на горнодобывающем предприятии</div>
+                    <div class="example-text">
+                        На руднике и угольном разрезе <strong>регулярно проводят учения по эвакуации</strong> и отработке действий при обрушении породы, загазованности или пожаре.  
+                        Персонал тренируется использовать самоспасатели, аварийные выходы и средства связи.  
+                        <strong>Аварийные комплекты и спасательное оборудование</strong> всегда находятся в исправности и легкодоступны — это гарантирует готовность к реальной аварии.
+                    </div>
+                    <hr>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 10px;">
+                        <span style="background:#f5e6d3; border-radius: 20px; padding: 4px 12px;">🏔️ Противопожарные полигоны</span>
+                        <span style="background:#f5e6d3; border-radius: 20px; padding: 4px 12px;">📡 Системы оповещения</span>
+                        <span style="background:#f5e6d3; border-radius: 20px; padding: 4px 12px;">🩺 Аварийно-спасательные формирования</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Получаем все элементы аккордеона
+        const accordionItems = document.querySelectorAll('.accordion-item');
+        
+        // Функция закрытия всех панелей, сброс aria-атрибутов
+        function closeAllPanels(exceptItem = null) {
+            accordionItems.forEach(item => {
+                if (exceptItem && item === exceptItem) return;
+                item.classList.remove('active');
+                const button = item.querySelector('.accordion-button');
+                const panel = item.querySelector('.accordion-panel');
+                if (button) {
+                    button.setAttribute('aria-expanded', 'false');
+                }
+                if (panel) {
+                    panel.setAttribute('aria-hidden', 'true');
+                    panel.style.maxHeight = ''; // сброс инлайн-стиля для корректной анимации
+                }
+            });
+        }
+        
+        // Функция открытия конкретной панели с корректной высотой
+        function openPanel(item) {
+            if (!item) return;
+            item.classList.add('active');
+            const button = item.querySelector('.accordion-button');
+            const panel = item.querySelector('.accordion-panel');
+            if (button) {
+                button.setAttribute('aria-expanded', 'true');
+            }
+            if (panel) {
+                panel.setAttribute('aria-hidden', 'false');
+                // принудительно задаем max-height на основе реальной высоты контента
+                const scrollHeight = panel.scrollHeight;
+                panel.style.maxHeight = scrollHeight + 'px';
+            }
+        }
+        
+        // Обработчик клика по кнопке
+        function handleAccordionClick(event) {
+            const targetButton = event.currentTarget;
+            const accordionItem = targetButton.closest('.accordion-item');
+            if (!accordionItem) return;
+            
+            const isActive = accordionItem.classList.contains('active');
+            
+            if (isActive) {
+                // Закрываем текущий элемент
+                accordionItem.classList.remove('active');
+                targetButton.setAttribute('aria-expanded', 'false');
+                const panel = accordionItem.querySelector('.accordion-panel');
+                if (panel) {
+                    panel.setAttribute('aria-hidden', 'true');
+                    panel.style.maxHeight = ''; // сбрасываем для анимации схлопывания
+                }
+            } else {
+                // Закрываем все остальные и открываем текущий
+                closeAllPanels(accordionItem);
+                openPanel(accordionItem);
+            }
+        }
+        
+        // Назначаем обработчики на все кнопки
+        const buttons = document.querySelectorAll('.accordion-button');
+        buttons.forEach(button => {
+            button.addEventListener('click', handleAccordionClick);
+            // Клавиатурная доступность
+            button.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    button.click();
+                }
+            });
+        });
+        
+        // Инициализация: первую панель делаем активной для наглядности (пользователь сразу видит содержание)
+        const firstItem = document.getElementById('item1');
+        if (firstItem && !firstItem.classList.contains('active')) {
+            closeAllPanels();      // закрываем всё на старте
+            openPanel(firstItem);   // открываем первый пункт
+        } else if (firstItem && firstItem.classList.contains('active')) {
+            // если уже активен, просто синхронизируем aria и высоту
+            const btn = firstItem.querySelector('.accordion-button');
+            const pnl = firstItem.querySelector('.accordion-panel');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+            if (pnl) {
+                pnl.setAttribute('aria-hidden', 'false');
+                pnl.style.maxHeight = pnl.scrollHeight + 'px';
+            }
+        }
+        
+        // Функция пересчёта высоты для активной панели (при изменении размеров окна)
+        function refreshActivePanelHeight() {
+            const activeItem = document.querySelector('.accordion-item.active');
+            if (activeItem) {
+                const activePanel = activeItem.querySelector('.accordion-panel');
+                if (activePanel && activeItem.classList.contains('active')) {
+                    // временно сбрасываем max-height, берем scrollHeight и восстанавливаем
+                    const currentHeight = activePanel.style.maxHeight;
+                    activePanel.style.maxHeight = 'none';
+                    const newHeight = activePanel.scrollHeight;
+                    activePanel.style.maxHeight = newHeight + 'px';
+                }
+            }
+        }
+        
+        // При изменении размера окна корректируем высоту открытой панели во избежание разрывов
+        let resizeTimer;
+        window.addEventListener('resize', function() {
+            if (resizeTimer) clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                refreshActivePanelHeight();
+            }, 150);
+        });
+        
+        // Также при загрузке страницы удостоверимся, что панель раскрыта корректно
+        window.addEventListener('load', () => {
+            refreshActivePanelHeight();
+            // дополнительная проверка для первой панели
+            const firstActivePanel = document.querySelector('.accordion-item.active .accordion-panel');
+            if (firstActivePanel && firstActivePanel.scrollHeight) {
+                firstActivePanel.style.maxHeight = firstActivePanel.scrollHeight + 'px';
+            }
+        });
+        
+        // Небольшой хак для защиты: если внутри контента есть скрытые элементы (картинки будущие) - 
+        // но на данный момент нет, но оставляем для надёжности
+        const observer = new ResizeObserver(() => {
+            refreshActivePanelHeight();
+        });
+        const activeContentBlocks = document.querySelectorAll('.accordion-content');
+        activeContentBlocks.forEach(block => observer.observe(block));
+    })();
+</script>
+</body>
+</html>
